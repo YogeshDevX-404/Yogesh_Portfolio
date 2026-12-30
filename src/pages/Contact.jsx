@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import emailjs from "emailjs-com";
 
@@ -9,8 +9,16 @@ import whatsappLogo from "../../public/whatsapp.png";
 import instagramLogo from "../../public/insta.png";
 import facebookLogo from "../../public/facebook.png";
 
-import "../CSS/Contact.css"
-import '../index.css' 
+import "../CSS/Contact.css";
+import "../index.css";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PLACEHOLDER_VALUES = new Set(["", "your_key", "your_service_id", "your_template_id", "your_public_key"]);
+
+function isConfiguredEnv(value) {
+  if (!value) return false;
+  return !PLACEHOLDER_VALUES.has(value.trim().toLowerCase());
+}
 
 export default function Contact() {
   const [form, setForm] = useState({
@@ -19,51 +27,93 @@ export default function Contact() {
     subject: "",
     message: "",
   });
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState({ type: "", text: "" });
+  const [isSending, setIsSending] = useState(false);
+  const submitLockRef = useRef(false);
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    if (status.text) setStatus({ type: "", text: "" });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!form.name || !form.contact || !form.subject || !form.message) {
-      setStatus("⚠️ Please fill in all fields.");
+    // Prevent accidental duplicate submissions
+    if (submitLockRef.current || isSending) return;
+
+    const name = form.name.trim();
+    const email = form.contact.trim();
+    const visitorSubject = form.subject.trim();
+    const message = form.message.trim();
+
+    if (!name || !email || !visitorSubject || !message) {
+      setStatus({ type: "error", text: "⚠️ Please fill in all required fields." });
       return;
     }
 
-    const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-    const isEmail = emailPattern.test(form.contact);
-    if (!isEmail && isNaN(form.contact)) {
-      setStatus("⚠️ Please enter a valid email or phone number.");
+    if (!EMAIL_PATTERN.test(email)) {
+      setStatus({ type: "error", text: "⚠️ Please enter a valid email address." });
       return;
     }
 
-    setStatus("Sending...");
+    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
-    emailjs
-      .send(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+    if (!isConfiguredEnv(serviceId) || !isConfiguredEnv(templateId) || !isConfiguredEnv(publicKey)) {
+      setStatus({
+        type: "error",
+        text: "⚠️ Email service is not configured yet. Please reach out directly via the email icon above.",
+      });
+      return;
+    }
+
+    const submittedAt = new Date().toLocaleString("en-IN", {
+      dateStyle: "medium",
+      timeStyle: "medium",
+      timeZone: "Asia/Kolkata",
+    });
+
+    submitLockRef.current = true;
+    setIsSending(true);
+    setStatus({ type: "info", text: "Sending your message..." });
+
+    try {
+      await emailjs.send(
+        serviceId.trim(),
+        templateId.trim(),
         {
-          from_name: form.name,
-          contact_info: form.contact,
-          subject: form.subject,
-          message: form.message,
+          from_name: name,
+          from_email: email,
+          reply_to: email,
+          contact_info: email,
+          subject: `New Portfolio Contact Message – Yogesh Prajapati (${visitorSubject})`,
+          visitor_subject: visitorSubject,
+          message,
+          submitted_at: `${submittedAt} IST`,
         },
-        import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-      )
-      .then(
-        () => {
-          setStatus("✅ Message sent successfully!");
-          setForm({ name: "", contact: "", subject: "", message: "" });
-        },
-        (error) => {
-          console.error("FAILED...", error);
-          setStatus("❌ Failed to send. Try again later.");
-        }
+        publicKey.trim()
       );
+
+      setStatus({
+        type: "success",
+        text: "✅ Message sent successfully! Thank you for reaching out.",
+      });
+      setForm({ name: "", contact: "", subject: "", message: "" });
+    } catch (error) {
+      console.error("Email delivery failed:", error);
+      const detail = error?.text || error?.message;
+      setStatus({
+        type: "error",
+        text: detail
+          ? `❌ Failed to send message (${detail}). Please try again later.`
+          : "❌ Failed to send message. Please check your connection and try again.",
+      });
+    } finally {
+      submitLockRef.current = false;
+      setIsSending(false);
+    }
   };
 
   const quickLinks = [
@@ -125,20 +175,72 @@ export default function Contact() {
       {/* Contact Form */}
       <motion.form
         onSubmit={handleSubmit}
+        noValidate
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4, duration: 0.9 }}
         className="contact-form"
       >
-        <input type="text" name="name" placeholder="Your Name" value={form.name} onChange={handleChange} required />
-        <input type="text" name="contact" placeholder="Your Email or Phone" value={form.contact} onChange={handleChange} required />
-        <input type="text" name="subject" placeholder="Subject" value={form.subject} onChange={handleChange} required />
-        <textarea name="message" placeholder="Your Message..." value={form.message} onChange={handleChange} rows="5" required />
-        <motion.button type="submit" className="contact-btn" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-          🚀 Send Message
+        <input
+          type="text"
+          name="name"
+          placeholder="Your Name"
+          value={form.name}
+          onChange={handleChange}
+          disabled={isSending}
+          autoComplete="name"
+          required
+        />
+        <input
+          type="email"
+          name="contact"
+          placeholder="Your Email Address"
+          value={form.contact}
+          onChange={handleChange}
+          disabled={isSending}
+          autoComplete="email"
+          required
+        />
+        <input
+          type="text"
+          name="subject"
+          placeholder="Subject"
+          value={form.subject}
+          onChange={handleChange}
+          disabled={isSending}
+          required
+        />
+        <textarea
+          name="message"
+          placeholder="Your Message..."
+          value={form.message}
+          onChange={handleChange}
+          disabled={isSending}
+          rows="5"
+          required
+        />
+        <motion.button
+          type="submit"
+          className="contact-btn"
+          disabled={isSending}
+          whileHover={isSending ? undefined : { scale: 1.05 }}
+          whileTap={isSending ? undefined : { scale: 0.95 }}
+        >
+          {isSending ? "⏳ Sending..." : "🚀 Send Message"}
         </motion.button>
 
-        {status && <motion.p initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="contact-status">{status}</motion.p>}
+        {status.text && (
+          <motion.p
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+            className={`contact-status${status.type ? ` status-${status.type}` : ""}`}
+          >
+            {status.text}
+          </motion.p>
+        )}
       </motion.form>
     </section>
   );

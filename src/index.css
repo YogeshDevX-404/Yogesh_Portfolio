@@ -8,7 +8,7 @@
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
 }
 *{box-sizing:border-box}
-html,body,#root{height:100%}
+html,body,#root{min-height:100%;width:100%;max-width:100%;overflow-x:clip}
 body{
   margin:0;
   background: radial-gradient(800px 500px at 10% 10%, rgba(124,58,237,0.08), transparent 10%),
@@ -19,9 +19,20 @@ body{
   -moz-osx-font-smoothing:grayscale;
   line-height:1.5;
   overflow-y:scroll;
+  overflow-x:clip;
 }
-.app{min-height:100vh;display:flex;flex-direction:column}
-.footer{text-align:center;padding:20px;color:var(--muted);font-size:13px}
+img,video,iframe,svg{max-width:100%}
+.app{min-height:100vh;width:100%;display:flex;flex-direction:column;overflow-x:clip}
+.app main{flex:1;width:100%;min-width:0;overflow-x:clip}
+.footer{
+  text-align:center;
+  padding:20px 16px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.5;
+  border-top:1px solid rgba(255,255,255,0.06);
+  overflow-wrap:break-word;
+}
 
 /* Navbar */
 .nav{
@@ -41,7 +52,7 @@ body{
 .quick-links a:hover{transform:translateY(-4px);}
 
 /* container */
-.container{max-width:1200px;margin:28px auto;padding:0 20px}
+.container{max-width:1200px;width:100%;margin:28px auto;padding:0 20px}
 
 /* card */
 .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;padding:18px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 10px 40px rgba(2,6,23,0.6)}
@@ -55,11 +66,11 @@ body{
 .hero-cta{display:flex;gap:12px;margin-top:18px}
 
 /* projects */
-.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:18px}
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px;margin-top:18px}
 .project-card .ss{height:220px;border-radius:12px;overflow:hidden;background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(0,0,0,0.2));display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700}
 
 /* gallery */
-.gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:16px}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;margin-top:16px}
 .gallery-item{height:200px;border-radius:12px;overflow:hidden;position:relative;cursor:pointer;background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent);display:flex;align-items:flex-end;justify-content:flex-start;padding:12px;color:white;font-weight:700;transition:transform .18s ease, box-shadow .18s ease}
 .gallery-item .caption{background:linear-gradient(90deg, rgba(2,6,23,0.6), transparent);padding:8px;border-radius:8px;font-size:14px}
 .gallery-item:hover{transform:translateY(-8px);box-shadow:0 30px 80px rgba(124,58,237,0.08)}
@@ -103,15 +114,20 @@ body{
 
 
 /* certificates */
-.certs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:12px}
+.certs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;margin-top:12px}
 .cert{padding:12px;border-radius:12px;background:linear-gradient(90deg, rgba(255,255,255,0.01), transparent);border:1px solid rgba(255,255,255,0.02)}
 
 /* responsive */
 @media (max-width:900px){
   .hero-hero{flex-direction:column;align-items:center;text-align:center;padding:24px}
   .hero-photo{width:260px;height:260px}
-  .gallery-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+  .gallery-grid{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
   .skills-stage{height:360px}
+}
+@media (max-width:640px){
+  .container{margin:16px auto;padding:0 12px}
+  .card{padding:18px 16px}
+  .footer{padding:16px 12px;font-size:12px}
 }
 
 /* 🌙 Contact Section Styling */
@@ -227,7 +243,7 @@ form h3 {
 
 .certs-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: 16px;
 }
 .cert.card {
@@ -273,7 +289,7 @@ form h3 {
 
 .blog-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 30px;
 }
 

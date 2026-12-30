@@ -1,86 +1,57 @@
 import React from "react";
 import { motion } from "framer-motion";
+import "../CSS/Resume.css";
 
 export default function Resume() {
   return (
-    <section className="container" style={{ padding: "60px 0" }}>
+    <section className="container resume-container">
       <motion.div
-        className="card"
+        className="card resume-card"
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
-        style={{
-          background: "#0b0b0b",
-          borderRadius: 16,
-          padding: "40px 30px",
-          color: "#e5e5e5",
-          boxShadow: "0 0 25px rgba(0, 153, 255, 0.1)",
-        }}
       >
         <motion.h2
+          className="resume-title"
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          style={{ fontSize: 28, color: "#00b4ff", marginBottom: 12 }}
         >
           📄 Resume
         </motion.h2>
 
         <motion.p
+          className="resume-subtitle"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3 }}
-          style={{ color: "#aaa", marginBottom: 25 }}
         >
           A quick glance at my journey.
         </motion.p>
 
         {/* Profile Header */}
         <motion.div
+          className="resume-profile"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-            flexWrap: "wrap",
-            gap: 20,
-            background: "rgba(255,255,255,0.03)",
-            padding: "24px 20px",
-            borderRadius: 12,
-          }}
         >
-          <div>
-            <h3 style={{ fontSize: 24, color: "#00b4ff", marginBottom: 4 }}>
-              👨‍💻 Yogesh Prajapati
-            </h3>
-            <p style={{ margintop: 10, fontSize: 15, color: "#ccc" }}>
+          <div className="profile-info">
+            <h3>👨‍💻 Yogesh Prajapati</h3>
+            <p>
               3rd Year B.Tech — Computer Science & Engineering | Dr A P J Abdul Kalam
               Technical University, Lucknow
             </p>
-            <p style={{ margin: "4px 0", fontSize: 14, color: "#aaa" }}>
-              📍 Lucknow Uttar Pradesh
-            </p>
-            <p style={{ margin: "4px 0", fontSize: 14, color: "#aaa" }}>
-              ✉️ yogu4829@gmail.com | 📞 +91 6390702639
-            </p>
+            <p>📍 Lucknow Uttar Pradesh</p>
+            <p>✉️ yogu4829@gmail.com | 📞 +91 6390702639</p>
           </div>
 
           <motion.div
-            whileHover={{ scale: 1.05 }}
-            style={{
-              background: "linear-gradient(135deg, #00b4ff44, #0b0b0b)",
-              borderRadius: 12,
-              padding: "14px 20px",
-              border: "1px solid rgba(255,255,255,0.1)",
-              maxWidth: 560,
-              fontSize: 14,
-              lineHeight: 1.6,
-            }}
+            className="profile-summary"
+            whileHover={{ scale: 1.02 }}
           >
-            <strong style={{ color: "#00b4ff" }}>Professional Summary:</strong>
-            <p style={{ marginTop: 6, color: "#ccc" }}>
+            <strong>Professional Summary:</strong>
+            <p>
               B.Tech pursuing CSE student with a strong foundation in full-stack web
               development and growing expertise in DevOps practices. Skilled in the MERN
               stack, JavaScript, TypeScript, and modern tooling. Actively learning CI/CD,
@@ -90,50 +61,42 @@ export default function Resume() {
           </motion.div>
         </motion.div>
 
-        {/* Education Section with Border Box */}
+        {/* Education Section */}
         <motion.div
+          className="resume-section"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          style={{
-            marginTop: 40,
-            border: "1px solid rgba(255,255,255,0.1)",
-            borderRadius: 12,
-            padding: "20px 24px",
-            background: "rgba(255,255,255,0.03)",
-          }}
+          transition={{ delay: 0.5 }}
         >
-          <h4 style={{ fontSize: 20, color: "#00b4ff", marginBottom: 12 }}>
-            🎓 Education
-          </h4>
-          <ul style={{ listStyle: "none", padding: 0, margin: 0, lineHeight: 1.8 }}>
+          <h4>🎓 Education</h4>
+          <ul>
             <li>
               <strong>B.Tech in Computer Science & Engineering</strong> — Dr A P J Abdul Kalam Technical
               University, 2024–2027 <br />
-              <span style={{ color: "#aaa" }}>GPA: 8.2</span>
+              <span>GPA: 8.2</span>
             </li>
-            <li style={{ marginTop: 8 }}>
+            <li>
               <strong>Diploma in Computer Science & Engineering</strong> (Lucknow
               UPBTE Board, 2023) <br />
-              <span style={{ color: "#aaa" }}>Percentage: 80%</span>
+              <span>Percentage: 80%</span>
             </li>
-            <li style={{ marginTop: 8 }}>
-              <strong>10th  CBSE Board — R B T Vidayalay</strong> (Deoria, 2019)
+            <li>
+              <strong>10th CBSE Board — R B T Vidayalay</strong> (Deoria, 2019)
               <br />
-              <span style={{ color: "#aaa" }}>Percentage: 71%</span>
+              <span>Percentage: 71%</span>
             </li>
           </ul>
         </motion.div>
 
         {/* Projects */}
         <motion.div
+          className="resume-section-plain"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8 }}
-          style={{ marginTop: 40 }}
+          transition={{ delay: 0.6 }}
         >
-          <h4 style={{ fontSize: 20, color: "#00b4ff", marginBottom: 12 }}>💼 Projects</h4>
-          <ul style={{ listStyle: "none", padding: 0, margin: 0, lineHeight: 1.8 }}>
+          <h4>💼 Projects</h4>
+          <ul>
             <li>1️⃣ Wanderlust – MERN Stack Travel Stay Booking Platform (Airbnb Clone)</li>
             <li>2️⃣ Yogesh Studio – Personal Agency Website Inspired by Lazarev.agency</li>
             <li>3️⃣ Uber Clone – Real-Time Ride Booking App (Full Stack Project)</li>
@@ -144,13 +107,13 @@ export default function Resume() {
 
         {/* Skills */}
         <motion.div
+          className="resume-section-plain"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1 }}
-          style={{ marginTop: 40 }}
+          transition={{ delay: 0.7 }}
         >
-          <h4 style={{ fontSize: 20, color: "#00b4ff", marginBottom: 12 }}>⚙️ Skills</h4>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+          <h4>⚙️ Skills</h4>
+          <div className="skills-list">
             {[
               "JavaScript",
               "TypeScript",
@@ -175,30 +138,19 @@ export default function Resume() {
             ].map((skill) => (
               <motion.span
                 key={skill}
-                whileHover={{ scale: 1.1, backgroundColor: "rgba(0,180,255,0.3)" }}
-                style={{
-                  background: "rgba(255,255,255,0.05)",
-                  padding: "6px 12px",
-                  borderRadius: 8,
-                  fontSize: 13,
-                  color: "#ccc",
-                }}
+                whileHover={{ scale: 1.08, backgroundColor: "rgba(0,180,255,0.3)" }}
               >
                 {skill}
               </motion.span>
             ))}
           </div>
         </motion.div>
+
         <motion.div
+          className="resume-links"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.4 }}
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            gap: 30,
-            marginTop: 40,
-          }}
+          transition={{ delay: 0.8 }}
         >
           {[
             { name: "🏆 LeetCode", link: "https://leetcode.com/u/prajapatiyogeshkushinagar82/" },
@@ -211,12 +163,6 @@ export default function Resume() {
               target="_blank"
               rel="noreferrer"
               whileHover={{ scale: 1.1, color: "#00b4ff" }}
-              style={{
-                color: "#ccc",
-                textDecoration: "none",
-                fontSize: 15,
-                fontWeight: 500,
-              }}
             >
               {site.name}
             </motion.a>
@@ -225,50 +171,27 @@ export default function Resume() {
 
         {/* PDF Viewer */}
         <motion.div
+          className="resume-pdf"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1.2 }}
-          style={{
-            marginTop: 50,
-            borderRadius: 12,
-            overflow: "hidden",
-            border: "1px solid rgba(255,255,255,0.1)",
-          }}
+          transition={{ delay: 0.9 }}
         >
           <iframe
             src="/Yogesh.pdf"
             title="Yogesh Prajapati Resume"
-            style={{
-              width: "100%",
-              height: "705px",
-              border: "none",
-              background: "#111",
-            }}
           />
         </motion.div>
 
         {/* Download Button */}
         <motion.a
-          href="/Lucifer.pdf"
+          className="resume-download"
+          href="/Yogesh.pdf"
           download
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          style={{
-            display: "inline-block",
-            marginTop: 20,
-            background: "#00b4ff",
-            color: "#fff",
-            padding: "10px 22px",
-            borderRadius: 8,
-            textDecoration: "none",
-            fontWeight: 500,
-            letterSpacing: 0.3,
-          }}
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
         >
           ⬇️ Download Resume
         </motion.a>
-
-
       </motion.div>
     </section>
   );

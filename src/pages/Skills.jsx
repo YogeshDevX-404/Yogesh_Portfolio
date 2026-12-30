@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import "./Skills.css";
 
@@ -9,7 +9,6 @@ const SKILLS = [
   { name: "Java", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" },
   { name: "Python", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" },
   { name: "C", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/c/c-original.svg" },
-  //{ name: "C++", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg" },
 
   // Frontend
   { name: "HTML5", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" },
@@ -31,17 +30,13 @@ const SKILLS = [
   { name: "Docker (Learning)", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" },
   { name: "GitHub Actions (CI/CD)", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/githubactions/githubactions-original.svg" },
 
-  // AI / ML (Basic from your previous projects)
-  //{ name: "TensorFlow", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tensorflow/tensorflow-original.svg" },
-  //{ name: "PyTorch", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/pytorch/pytorch-original.svg" },
-  //{ name: "OpenCV", logo: "https://upload.wikimedia.org/wikipedia/commons/3/32/OpenCV_Logo_with_text_svg_version.svg" },
+  // AI / ML
   { name: "Scikit-Learn", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/scikitlearn/scikitlearn-original.svg" },
 
   // Tools
   { name: "Postman", logo: "https://www.vectorlogo.zone/logos/getpostman/getpostman-icon.svg" },
   { name: "VS Code", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" },
 ];
-
 
 const ROWS = [
   [
@@ -54,11 +49,11 @@ const ROWS = [
     {
       title: "Frameworks & Libraries",
       items: [
-        "React", 
-        "Next.js", 
+        "React",
+        "Next.js",
         "GSAP (Animations)",
         "Framer Motion (React animations)",
-        "Three.js (3D graphics)"
+        "Three.js (3D graphics)",
       ],
     },
     {
@@ -78,49 +73,161 @@ const ROWS = [
   ],
 ];
 
-export default function Skills() {
-  const stageRef = useRef();
+// Deterministic pseudo-random offset in [-1, 1] so bubbles look organic without jumping on resize
+function seededOffset(index, seed) {
+  const x = Math.sin(index * 12.9898 + seed * 78.233) * 43758.5453;
+  return (x - Math.floor(x)) * 2 - 1;
+}
 
+function computeBubbleLayout(stageWidth, count) {
+  const padX = stageWidth < 480 ? 10 : stageWidth < 880 ? 20 : 28;
+  const padY = stageWidth < 480 ? 14 : stageWidth < 880 ? 24 : 32;
+
+  let cols;
+  let minGap;
+  let maxSize;
+  let rowGapExtra;
+
+  if (stageWidth < 400) {
+    cols = 3;
+    minGap = 10;
+    maxSize = 98;
+    rowGapExtra = 12;
+  } else if (stageWidth < 580) {
+    cols = 4;
+    minGap = 12;
+    maxSize = 96;
+    rowGapExtra = 14;
+  } else if (stageWidth < 880) {
+    cols = 5;
+    minGap = 20;
+    maxSize = 106;
+    rowGapExtra = 22;
+  } else if (stageWidth < 1100) {
+    cols = 6;
+    minGap = 24;
+    maxSize = 110;
+    rowGapExtra = 28;
+  } else {
+    cols = 7;
+    minGap = 28;
+    maxSize = 112;
+    rowGapExtra = 38;
+  }
+
+  const innerW = Math.max(200, stageWidth - padX * 2);
+  const cellW = innerW / cols;
+  const size = Math.max(70, Math.min(maxSize, Math.floor(cellW - minGap)));
+  const rows = Math.ceil(count / cols);
+  const cellH = size + Math.max(minGap, rowGapExtra);
+
+  // Subtle organic vertical wave on tablet/desktop where extra space exists
+  const waveAmp = stageWidth >= 580 ? 10 : 0;
+  const stageHeight = Math.round(padY * 2 + rows * cellH + waveAmp * 2);
+
+  // Scale icon & label proportionally to bubble diameter
+  const iconSize = Math.round(size * 0.34);
+  const fontSize = Math.max(9, Math.min(12.5, size * 0.105));
+
+  const slackX = Math.max(0, cellW - size - 6);
+  const slackY = Math.max(0, cellH - size - 6);
+
+  // Max organic static jitter and animation drift stay strictly inside cell bounds
+  const jitterX = slackX * (stageWidth >= 580 ? 0.24 : 0.08);
+  const jitterY = slackY * (stageWidth >= 580 ? 0.24 : 0.1);
+  const driftX = Math.min(14, Math.max(3, slackX * 0.26));
+  const driftY = Math.min(14, Math.max(3.5, slackY * 0.26));
+
+  const positions = Array.from({ length: count }, (_, i) => {
+    const row = Math.floor(i / cols);
+    const col = i % cols;
+    const itemsInRow = row === rows - 1 ? count - row * cols : cols;
+    const rowOffset = ((cols - itemsInRow) * cellW) / 2;
+
+    const baseX = padX + rowOffset + col * cellW + (cellW - size) / 2;
+    const baseY = padY + waveAmp + row * cellH + (cellH - size) / 2;
+
+    const waveY = stageWidth >= 580 ? Math.sin(col * 1.4 + row * 0.9) * (waveAmp * 0.6) : 0;
+    const rawX = baseX + seededOffset(i, 1) * jitterX;
+    const rawY = baseY + waveY + seededOffset(i, 2) * jitterY;
+
+    // Clamp so bubble + drift never exits the stage boundary
+    const minX = padX + driftX;
+    const maxX = Math.max(minX, stageWidth - padX - size - driftX);
+    const minY = padY + driftY;
+    const maxY = Math.max(minY, stageHeight - padY - size - driftY);
+
+    return {
+      x: Math.min(maxX, Math.max(minX, rawX)),
+      y: Math.min(maxY, Math.max(minY, rawY)),
+      dx: (seededOffset(i, 3) >= 0 ? 1 : -1) * driftX * (0.65 + 0.35 * Math.abs(seededOffset(i, 4))),
+      dy: (seededOffset(i, 5) >= 0 ? 1 : -1) * driftY * (0.65 + 0.35 * Math.abs(seededOffset(i, 6))),
+      duration: 4200 + Math.abs(seededOffset(i, 7)) * 2600,
+    };
+  });
+
+  return { size, iconSize, fontSize, stageHeight, positions };
+}
+
+export default function Skills() {
+  const stageRef = useRef(null);
+  const animationsRef = useRef([]);
+  const [layout, setLayout] = useState(() => computeBubbleLayout(960, SKILLS.length));
+
+  const updateLayout = useCallback((width) => {
+    if (!width || width <= 0) return;
+    setLayout(computeBubbleLayout(width, SKILLS.length));
+  }, []);
+
+  // Measure actual stage width and adapt smoothly on resize / orientation change
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
-    const circles = Array.from(stage.querySelectorAll(".skill-circle"));
-    const rect = stage.getBoundingClientRect();
-    const placed = [];
 
-    const isOverlapping = (x, y, size) =>
-      placed.some((p) => {
-        const dx = p.x - x;
-        const dy = p.y - y;
-        return Math.sqrt(dx * dx + dy * dy) < p.size / 2 + size / 2 + 40;
-      });
+    updateLayout(stage.clientWidth);
 
-    circles.forEach((circle) => {
-      const size = circle.offsetWidth;
-      let x, y, tries = 0;
-      do {
-        x = Math.random() * (rect.width - size - 20);
-        y = Math.random() * (rect.height - size - 20);
-        tries++;
-      } while (isOverlapping(x, y, size) && tries < 150);
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        updateLayout(entry.contentRect.width);
+      }
+    });
+    observer.observe(stage);
 
-      placed.push({ x, y, size });
-      circle.style.left = `${x}px`;
-      circle.style.top = `${y}px`;
+    return () => observer.disconnect();
+  }, [updateLayout]);
 
-      const dx = (Math.random() - 0.5) * 100;
-      const dy = (Math.random() - 0.5) * 100;
-      circle.animate(
-        [{ transform: "translate(0, 0)" }, { transform: `translate(${dx}px, ${dy}px)` }],
+  // Apply gentle bounded floating animation to each bubble wrapper (separate from Framer Motion's transform)
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    animationsRef.current.forEach((anim) => anim.cancel());
+    animationsRef.current = [];
+
+    const wrappers = Array.from(stage.querySelectorAll(".skill-bubble-float"));
+    const nextAnimations = wrappers.map((wrapper, i) => {
+      const pos = layout.positions[i];
+      if (!pos) return null;
+      return wrapper.animate(
+        [
+          { transform: "translate3d(0px, 0px, 0)" },
+          { transform: `translate3d(${pos.dx.toFixed(1)}px, ${pos.dy.toFixed(1)}px, 0)` },
+        ],
         {
-          duration: 5000 + Math.random() * 2000,
+          duration: pos.duration,
           direction: "alternate",
           iterations: Infinity,
           easing: "ease-in-out",
         }
       );
-    });
-  }, []);
+    }).filter(Boolean);
+
+    animationsRef.current = nextAnimations;
+
+    return () => {
+      nextAnimations.forEach((anim) => anim.cancel());
+    };
+  }, [layout]);
 
   return (
     <section className="skills-container" id="skills">
@@ -129,88 +236,71 @@ export default function Skills() {
         className="skills-header"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1 }}
+        transition={{ duration: 0.8 }}
       >
-        <h2 className="text-5xl text-cyan-400 font-semibold mb-3">My Skills</h2>
-        <div className="w-28 h-[2px] bg-cyan-400 mx-auto mb-6"></div>
-        <p className="text-gray-400 text-lg max-w-xl mx-auto">
+        <h2 className="skills-title">My Skills</h2>
+        <div className="skills-underline" />
+        <p className="skills-subtitle">
           ✨ Technical expertise blended with creativity — explore my core competencies below.
         </p>
       </motion.div>
 
-      {/* Floating Orbs with page-load + hover highlight animation */}
+      {/* Responsive Floating Orbs */}
       <motion.div
-        className="skills-stage relative mx-auto mb-20"
+        className="skills-stage"
         ref={stageRef}
-        initial={{ opacity: 0, scale: 0.9 }}
-        whileInView={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 1.2, ease: "easeOut" }}
-        style={{
-          width: "100%",
-          height: "550px",
-          borderRadius: "25px",
-          background: "radial-gradient(circle at 50% 50%, #0a0a0a, #101010)",
-          overflow: "hidden",
-          boxShadow: "inset 0 0 60px rgba(0,255,255,0.07)",
-          position: "relative",
-        }}
+        initial={{ opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+        style={{ height: `${layout.stageHeight}px` }}
       >
-        {SKILLS.map((s, i) => (
-          <motion.div
-            key={s.name}
-            className="skill-circle"
-            initial={{ opacity: 0, scale: 0 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: i * 0.08, duration: 0.6, ease: "easeOut" }}
-            whileHover={{
-              scale: 1.3,
-              boxShadow: "0 0 35px 10px rgba(0,255,255,0.6)",
-              background: "rgba(0,255,255,0.12)",
-            }}
-            style={{
-              width: "110px",
-              height: "110px",
-              borderRadius: "50%",
-              position: "absolute",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              alignItems: "center",
-              background: "rgba(0,255,255,0.06)",
-              border: "1px solid rgba(0,255,255,0.25)",
-              backdropFilter: "blur(8px)",
-              cursor: "pointer",
-              transition: "box-shadow 0.4s ease, background 0.4s ease",
-            }}
-          >
-            <motion.img
-              src={s.logo}
-              alt={s.name}
+        {SKILLS.map((s, i) => {
+          const pos = layout.positions[i] || { x: 0, y: 0 };
+          return (
+            <div
+              key={s.name}
+              className="skill-bubble-float"
               style={{
-                width: "50px",
-                height: "50px",
-                objectFit: "contain",
-                filter: "drop-shadow(0 0 8px rgba(0,255,255,0.4)) brightness(1.2)",
-                marginBottom: "5px",
-              }}
-              whileHover={{
-                filter: "drop-shadow(0 0 12px rgba(0,255,255,0.9)) brightness(1.6)",
-                rotate: [0, 6, -6, 0],
-                transition: { duration: 0.5 },
-              }}
-            />
-            <span
-              style={{
-                color: "rgba(180,255,255,0.9)",
-                fontSize: "13px",
-                fontWeight: 500,
-                letterSpacing: "0.3px",
+                width: `${layout.size}px`,
+                height: `${layout.size}px`,
+                left: `${pos.x}px`,
+                top: `${pos.y}px`,
               }}
             >
-              {s.name}
-            </span>
-          </motion.div>
-        ))}
+              <motion.div
+                className="skill-circle"
+                initial={{ opacity: 0, scale: 0 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: i * 0.04, duration: 0.5, ease: "easeOut" }}
+                whileHover={{
+                  scale: 1.18,
+                  boxShadow: "0 0 28px 6px rgba(0, 255, 255, 0.5)",
+                  background: "rgba(0, 255, 255, 0.14)",
+                }}
+              >
+                <motion.img
+                  src={s.logo}
+                  alt={s.name}
+                  style={{
+                    width: `${layout.iconSize}px`,
+                    height: `${layout.iconSize}px`,
+                  }}
+                  whileHover={{
+                    filter: "drop-shadow(0 0 12px rgba(0,255,255,0.9)) brightness(1.4)",
+                    rotate: [0, 6, -6, 0],
+                    transition: { duration: 0.45 },
+                  }}
+                />
+                <span
+                  className="skill-circle-label"
+                  style={{ fontSize: `${layout.fontSize}px` }}
+                >
+                  {s.name}
+                </span>
+              </motion.div>
+            </div>
+          );
+        })}
       </motion.div>
 
       {/* Skills Table (Text Section) */}
@@ -221,18 +311,19 @@ export default function Skills() {
               <motion.div
                 key={col.title}
                 className="skill-box"
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                whileHover={{ scale: 1.05 }}
+                viewport={{ once: true, amount: 0.2 }}
+                whileHover={{ scale: 1.03 }}
                 transition={{
-                  duration: 0.6,
-                  delay: (rowIndex + colIndex) * 0.1,
+                  duration: 0.5,
+                  delay: (rowIndex + colIndex) * 0.08,
                 }}
               >
                 <h3>{col.title}</h3>
                 <ul>
                   {col.items.map((item, i) => (
-                    <motion.li key={i} whileHover={{ x: 6, color: "#00ffc8" }}>
+                    <motion.li key={i} whileHover={{ x: 5, color: "#00ffc8" }}>
                       {item}
                     </motion.li>
                   ))}

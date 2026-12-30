@@ -1,6 +1,8 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { Menu, X } from "lucide-react";
+import "../CSS/Navbar.css";
 
 const links = [
   { label: "Home", to: "/" },
@@ -16,122 +18,89 @@ const links = [
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
-  const [showButton, setShowButton] = useState(false);
-  const navRef = useRef(null);
-  const linksRef = useRef(null);
 
-  // Check if links overflow nav width (to show hamburger)
-  const checkOverflow = () => {
-    if (!navRef.current || !linksRef.current) return;
-    setShowButton(linksRef.current.scrollWidth > navRef.current.offsetWidth);
-  };
-
+  // Close mobile menu on Escape or when resizing to desktop width
   useEffect(() => {
-    checkOverflow();
-    window.addEventListener("resize", checkOverflow);
-    return () => window.removeEventListener("resize", checkOverflow);
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    const handleResize = () => {
+      if (window.innerWidth > 980) setIsOpen(false);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", handleResize);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", handleResize);
+    };
   }, []);
+
+  // Lock background scrolling when mobile drawer is open
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
 
   return (
     <>
-      {/* --- Navbar --- */}
-      <nav
-        ref={navRef}
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 100,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          padding: "1rem 2rem",
-          borderBottom: "1px solid rgba(255,255,255,0.1)",
-          background: "rgba(0,0,0,0.6)",
-          backdropFilter: "blur(10px)",
-          fontFamily: "inherit",
-        }}
-      >
-        {/* Logo */}
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+      <nav className="navbar" aria-label="Primary navigation">
+        {/* Brand / Logo */}
+        <NavLink
+          to="/"
+          className="nav-brand"
+          onClick={() => setIsOpen(false)}
+        >
           <motion.div
-            className="logo"
+            className="nav-logo"
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: "spring", stiffness: 200 }}
-            style={{
-              fontWeight: "bold",
-              fontSize: "1.4rem",
-              color: "var(--accent)",
-            }}
           >
             YP
           </motion.div>
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <h1 style={{ margin: 0, fontSize: 14 }}>Yogesh Prajapati</h1>
-            <div style={{ fontSize: 12, color: "var(--muted)" }}>
-              Web Developer
-            </div>
+          <div className="nav-brand-text">
+            <h1 className="nav-brand-name">Yogesh Prajapati</h1>
+            <span className="nav-tagline">Web Developer</span>
           </div>
-        </div>
+        </NavLink>
 
         {/* Desktop links */}
-        <div
-          ref={linksRef}
-          style={{
-            display: showButton ? "none" : "flex",
-            justifyContent: "center",
-            gap: "2rem",
-            alignItems: "center",
-            flexGrow: 1,
-          }}
-        >
+        <div className="nav-links-desktop">
           {links.map((l) => (
             <NavLink
               key={l.to}
               to={l.to}
-              end
-              style={{
-                position: "relative",
-                fontSize: "0.95rem",
-                textDecoration: "none",
-                color: "white",
-                fontWeight: 500,
-              }}
+              end={l.to === "/"}
+              className="nav-link-item"
             >
               {({ isActive }) => (
                 <motion.div
                   whileHover={{
-                    scale: 1.1,
+                    scale: 1.08,
                     color: "var(--accent)",
                     textShadow: "0 0 8px var(--accent)",
                   }}
-                  transition={{ duration: 0.3 }}
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                  }}
+                  transition={{ duration: 0.25 }}
+                  className="nav-link-content"
                 >
                   <motion.span
-                    animate={{ color: isActive ? "var(--accent)" : "white" }}
-                    transition={{ duration: 0.3 }}
+                    animate={{ color: isActive ? "var(--accent)" : "#ffffff" }}
+                    transition={{ duration: 0.25 }}
                   >
                     {l.label}
                   </motion.span>
                   {isActive && (
                     <motion.div
                       layoutId="underline"
-                      initial={{ opacity: 0, y: 5 }}
+                      initial={{ opacity: 0, y: 4 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3 }}
-                      style={{
-                        width: "70%",
-                        height: "2px",
-                        marginTop: "4px",
-                        borderRadius: "1px",
-                        backgroundColor: "var(--accent)",
-                        boxShadow: "0 0 6px var(--accent)",
-                      }}
+                      transition={{ duration: 0.25 }}
+                      className="nav-active-underline"
                     />
                   )}
                 </motion.div>
@@ -140,83 +109,73 @@ export default function Navbar() {
           ))}
         </div>
 
-        {/* Hamburger */}
-        {showButton && (
-          <div className="mobile-btn">
-            <button
-              style={{
-                background: "none",
-                border: "none",
-                color: "#fff",
-                fontSize: "1.8rem",
-                cursor: "pointer",
-                zIndex: 10000,
-              }}
-              onClick={() => setIsOpen(!isOpen)}
-            >
-              {isOpen ? "✕" : "☰"}
-            </button>
-          </div>
-        )}
+        {/* Hamburger button (shown on tablet & mobile <= 980px) */}
+        <button
+          type="button"
+          className="mobile-menu-btn"
+          aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={isOpen}
+          aria-controls="mobile-nav-drawer"
+          onClick={() => setIsOpen((prev) => !prev)}
+        >
+          {isOpen ? <X size={26} /> : <Menu size={26} />}
+        </button>
       </nav>
 
-      {/* --- Mobile Dropdown Menu --- */}
+      {/* Mobile Dropdown Drawer */}
       <AnimatePresence>
-        {isOpen && showButton && (
+        {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -15 }}
+            id="mobile-nav-drawer"
+            className="mobile-dropdown"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation menu"
+            initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -15 }}
-            style={{
-              position: "fixed",
-              top: 0,
-              left: 0,
-              width: "100%",
-              height: "100vh",
-              background: "rgba(0,0,0,0.95)",
-              backdropFilter: "blur(12px)",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              paddingTop: "4rem",
-              overflowY: "auto",
-              zIndex: 9999,
-            }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
           >
-            <button
-              style={{
-                position: "absolute",
-                top: "1rem",
-                right: "1rem",
-                fontSize: "2rem",
-                color: "#fff",
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-              }}
-              onClick={() => setIsOpen(false)}
-            >
-              ✕
-            </button>
-
-            {links.map((l) => (
-              <NavLink
-                key={l.to}
-                to={l.to}
+            <div className="mobile-dropdown-header">
+              <div className="nav-brand">
+                <span className="nav-logo">YP</span>
+                <div className="nav-brand-text">
+                  <span className="nav-brand-name">Yogesh Prajapati</span>
+                  <span className="nav-tagline">Web Developer</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="mobile-close-btn"
+                aria-label="Close navigation menu"
                 onClick={() => setIsOpen(false)}
-                style={{
-                  color: "#fff",
-                  textDecoration: "none",
-                  padding: "1rem 0",
-                  width: "100%",
-                  textAlign: "center",
-                  fontSize: 16,
-                  borderBottom: "1px solid rgba(255,255,255,0.05)",
-                }}
               >
-                {l.label}
-              </NavLink>
-            ))}
+                <X size={28} />
+              </button>
+            </div>
+
+            <div className="mobile-dropdown-links">
+              {links.map((l, idx) => (
+                <motion.div
+                  key={l.to}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: idx * 0.03, duration: 0.2 }}
+                  style={{ width: "100%" }}
+                >
+                  <NavLink
+                    to={l.to}
+                    end={l.to === "/"}
+                    onClick={() => setIsOpen(false)}
+                    className={({ isActive }) =>
+                      `mobile-nav-link${isActive ? " active" : ""}`
+                    }
+                  >
+                    {l.label}
+                  </NavLink>
+                </motion.div>
+              ))}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

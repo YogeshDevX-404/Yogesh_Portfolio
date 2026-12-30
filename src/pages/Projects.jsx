@@ -1,8 +1,33 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import { Github, ExternalLink } from 'lucide-react'
+import '../CSS/projects.css'
 
 const PROJECTS = [
+  {
+    title: '🏫 Scholar ERP – School Management System',
+    desc: 'A full-stack school ERP management system with role-based access control across 7 roles, a 10-step student admission wizard, fee collection with receipts, staff management, attendance tracking, timetables, and analytics reports.',
+    ss: '/scholar-erp.png',
+    tech: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'shadcn/ui', 'Redux Toolkit', 'TanStack Query', 'Recharts', 'Supabase', 'PostgreSQL'],
+    live: 'https://schoolmanagementerp-roan.vercel.app/app/',
+    code: 'https://github.com/YogeshDevX-404/School-Management-System'
+  },
+  {
+    title: '📈 AI Stock Prediction (TradeGenius AI)',
+    desc: 'An AI-powered stock market intelligence platform architecture featuring interactive dashboards, portfolio and watchlist management, prediction views, alerts, Express REST APIs, Prisma ORM schemas, and Docker Compose orchestration.',
+    ss: '/tradegenius-ai.png',
+    tech: ['React 19', 'TypeScript', 'Tailwind CSS', 'Zustand', 'TanStack Query', 'Lightweight Charts', 'Node.js', 'Express', 'Prisma', 'PostgreSQL', 'Docker'],
+    live: 'https://ai-stock-prediction-sigma.vercel.app/',
+    code: 'https://github.com/YogeshDevX-404/AiStockPrediction'
+  },
+  {
+    title: '✨ Personal Branding Project (YogeshDevX)',
+    desc: 'A freelance portfolio and personal brand website built for showcasing selected work, services, process, and testimonials, featuring smooth Lenis scrolling, GSAP timelines, a custom cursor, and a validated contact form.',
+    ss: '/personal-branding.png',
+    tech: ['React 19', 'TypeScript', 'Vite', 'Tailwind CSS', 'GSAP', 'Framer Motion', 'Lenis', 'Lucide React'],
+    live: 'https://personal-branding-project.vercel.app/',
+    code: 'https://github.com/YogeshDevX-404/personalBrandingProject'
+  },
   {
   title: '💻 Realtime Code Editor',
   desc: 'A collaborative real-time code editor built using the MERN stack and WebSockets, allowing multiple users to write and edit code simultaneously with instant synchronization and seamless user experience and interaction.',
@@ -88,92 +113,53 @@ export default function Projects() {
       transition={{ duration: 0.6 }}
       id="projects"
     >
-      <div className="card" style={{ background: 'rgba(255,255,255,0.03)', borderRadius: 16, padding: 30 }}>
+      <div className="card projects-container">
         <motion.h2
-          className="text-4xl font-semibold text-cyan-400 mb-2"
+          className="projects-title"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.1 }}
         >
           🚀 Projects
         </motion.h2>
-        <p className="text-gray-400 mb-10">
+        <p className="projects-subtitle">
           A collection of my major works — blending research, AI innovation.
         </p>
 
-        <div className="projects-grid" style={{ display: 'grid', gap: 24, gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
+        <div className="projects-grid">
           {PROJECTS.map((p, idx) => (
             <motion.div
               key={idx}
               className="project-card"
-              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              initial={{ opacity: 0, y: 20, scale: 0.97 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.4, delay: idx * 0.15 }}
-              whileHover={{ scale: 1.03 }}
-              viewport={{ once: true }}
-              style={{
-                background: 'linear-gradient(145deg, rgba(20,20,20,0.9), rgba(10,10,10,0.9))',
-                border: '1px solid rgba(0,255,255,0.1)',
-                borderRadius: 16,
-                padding: 16,
-                overflow: 'hidden',
-                boxShadow: '0 0 20px rgba(0,255,255,0.08)'
-              }}
+              transition={{ duration: 0.3, delay: (idx % 3) * 0.05 }}
+              whileHover={{ scale: 1.02 }}
+              viewport={{ once: true, amount: 0.05 }}
             >
-              <motion.div className="ss" whileHover={{ scale: 1.05 }} style={{ borderRadius: 12, overflow: 'hidden' }}>
-                <img
-                  src={p.ss}
-                  alt={p.title}
-                  style={{
-                    width: '100%',
-                    height: '200px',
-                    objectFit: 'cover',
-                    borderRadius: 12
-                  }}
-                />
+              <motion.div className="ss project-ss" whileHover={{ scale: 1.04 }}>
+                <img src={p.ss} alt={p.title} />
               </motion.div>
 
-              <div style={{ marginTop: 12 }}>
-                <h3 style={{ fontSize: 18, color: '#0ea5e9', marginBottom: 6 }}>{p.title}</h3>
-                <p style={{ fontSize: 14, color: '#bbb', marginBottom: 8, lineHeight: 1.6 }}>{p.desc}</p>
+              <div className="project-content">
+                <h3 className="project-title">{p.title}</h3>
+                <p className="project-desc">{p.desc}</p>
 
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+                <div className="project-tech">
                   {p.tech.map((t) => (
-                    <span
-                      key={t}
-                      style={{
-                        background: 'rgba(0,255,255,0.05)',
-                        border: '1px solid rgba(0,255,255,0.1)',
-                        padding: '3px 8px',
-                        borderRadius: 6,
-                        fontSize: 12,
-                        color: '#aaf'
-                      }}
-                    >
+                    <span key={t} className="tech-badge">
                       {t}
                     </span>
                   ))}
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                <div className="project-links">
                   <motion.a
                     href={p.code}
                     target="_blank"
                     rel="noreferrer"
-                    className="btn"
-                    whileHover={{ scale: 1.08 }}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 5,
-                      background: 'rgba(255,255,255,0.05)',
-                      color: '#0ea5e9',
-                      padding: '6px 12px',
-                      borderRadius: 8,
-                      fontSize: 13,
-                      border: '1px solid rgba(0,255,255,0.1)',
-                      textDecoration: 'none'
-                    }}
+                    className="btn code-btn"
+                    whileHover={{ scale: 1.06 }}
                   >
                     <Github size={14} /> Code
                   </motion.a>
@@ -181,19 +167,8 @@ export default function Projects() {
                     href={p.live}
                     target="_blank"
                     rel="noreferrer"
-                    className="btn"
-                    whileHover={{ scale: 1.08 }}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 5,
-                      background: 'linear-gradient(90deg, #06b6d4, #0891b2)',
-                      color: '#fff',
-                      padding: '6px 12px',
-                      borderRadius: 8,
-                      fontSize: 13,
-                      textDecoration: 'none'
-                    }}
+                    className="btn live-btn"
+                    whileHover={{ scale: 1.06 }}
                   >
                     <ExternalLink size={14} /> Live
                   </motion.a>
